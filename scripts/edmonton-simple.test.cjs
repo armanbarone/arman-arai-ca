@@ -49,7 +49,8 @@ function harness({ ok = true, response = { success: true, autoReply: true, inqui
   const pageModule = load("@/app/wedding-photography/edmonton-simple/page");
   const { InquiryForm } = load("@/app/wedding-photography/InquiryFunnel");
   const GalleryRail = load("@/app/wedding-photography/vancouver-simple/GalleryRail").default;
-  const tree = pageModule.default();
+  const landing = pageModule.default();
+  const tree = landing.type(landing.props);
   const form = find(tree, node => node.type === InquiryForm);
   const rail = find(tree, node => node.type === GalleryRail);
   const renderForm = () => { stateIndex = 0; refIndex = 0; return InquiryForm(form.props); };

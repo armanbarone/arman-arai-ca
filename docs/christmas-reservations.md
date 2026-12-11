@@ -25,6 +25,17 @@ Only validated, signed Stripe payment reconciliation marks a reservation paid an
 - The authenticated confirmation page says the date will be arranged and hides Add to calendar until assignment.
 - Google Calendar and the dated balance invoice wait until a date is agreed.
 
+### Christmas email sequence
+
+Customer emails share a Christmas-specific, table-based forest-green, cream, gold and red layout. The welcome includes one CDN photograph served as JPEG for email compatibility; the text, amounts and actions remain readable with images disabled. HTML and plain-text copy use the booking's stored package and amounts, including legacy bookings.
+
+1. Payment confirmed: personal welcome, scheduling next step, payment summary and complete session guide.
+2. Following the welcome: a private family questionnaire, including availability for undated reservations.
+3. Appointment agreed and recorded: date, studio, balance deadline and existing ICS attachment.
+4. Balance payment confirmed: thank-you, exact amount received and receipt link.
+
+The existing delivery flags and idempotency keys remain unchanged. Publishing the copy does not resend previously completed notifications. Preview all four customer messages at `/christmas/preview/emails`; this route uses synthetic records, sample links and no email delivery. The shared wedding-email layout and pre-payment cart reminder sequence are unchanged.
+
 ## Studio scheduling
 
 In `/admin/christmas`, **Reservations to schedule** lists paid flexible reservations, contact details, payment totals, questionnaire/availability answers and delivery status. After personally agreeing on an appointment, the administrator records its date/time and explicitly confirms agreement.

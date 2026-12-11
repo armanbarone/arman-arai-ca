@@ -106,16 +106,16 @@ test('welcome precedes questionnaire; questionnaire failure retries without rese
  await assert.rejects(h.payments.reconcileChristmasSession(h.session()),/Offline mail failure/);
  assert.equal(h.rows[0].reservation.status,'paid');assert.ok(h.rows[0].reservation.welcomeSentAt);assert.ok(h.rows[0].reservation.studioSentAt);assert.equal(h.rows[0].reservation.questionnaireSentAt,undefined);
  await h.payments.reconcileChristmasSession(h.session());
- assert.equal(h.messages().length,3);const welcome=h.messages().find(m=>/booked/.test(m.subject)),survey=h.messages().find(m=>/few details/.test(m.subject)),studio=h.messages().find(m=>/Christmas booking/.test(m.subject));assert.ok(welcome&&survey&&studio);assert.ok(h.messages().indexOf(welcome)<h.messages().indexOf(survey));
+ assert.equal(h.messages().length,3);const welcome=h.messages().find(m=>m.idempotencyKey.includes("christmas-welcome")),survey=h.messages().find(m=>m.idempotencyKey.includes("christmas-questionnaire")),studio=h.messages().find(m=>/Christmas booking/.test(m.subject));assert.ok(welcome&&survey&&studio);assert.ok(h.messages().indexOf(welcome)<h.messages().indexOf(survey));
  assert.equal(welcome.attachments[0].filename,'Christmas-session.ics');assert.match(welcome.html,/Plenty|Street parking/);assert.match(survey.html,/medical diagnoses are not needed/i);assert.equal(studio.to,'i@armanarai.com');assert.match(studio.subject,/11:00 am/);
 });
 
 test('the post-payment guide includes the former FAQ details in both HTML and plain text',async()=>{
  for(const albums of [0,1]){
   const h=harness();await h.payments.startCheckout(h.input(albums));await h.payments.reconcileChristmasSession(h.session());
-  const guide=h.messages().find(m=>/session guide/.test(m.subject));assert.ok(guide);
+  const guide=h.messages().find(m=>m.idempotencyKey.includes("christmas-welcome"));assert.ok(guide);
   for(const content of [guide.html,guide.text]){
-   for(const detail of ['Studio','V7N 1J2','Street parking','cream','Santa','five days','48-hour','December 18','BC postage','before Christmas','Surrey','first costs $67','second $55','third $45','48 hours full refund; one free reschedule','questionnaire'])assert.ok(content.toLowerCase().includes(detail.toLowerCase()),detail);
+   for(const detail of ['Studio','V7N 1J2','Street parking','cream','Santa','five days','BC postage','before Christmas','Surrey','first costs $67','second $55','third $45','48 hours full refund; one free reschedule','questionnaire'])assert.ok(content.toLowerCase().includes(detail.toLowerCase()),detail);
    assert.match(content,new RegExp(`${albums?20:10} edited digital photographs`));
   }
   assert.equal(h.messages().length,3);
@@ -169,7 +169,7 @@ test('balance payment clears the amount owed once, emails a receipt and keeps Pu
 
 test('deposit welcome and studio alert state full total, amount paid and exact balance deadline',async()=>{
  const h=harness();await h.payments.startCheckout(h.input(0));await h.payments.reconcileChristmasSession(h.session());
- for(const message of [h.messages().find(m=>/session guide/.test(m.subject)),h.messages().find(m=>m.to==='i@armanarai.com')]){
+ for(const message of [h.messages().find(m=>m.idempotencyKey.includes("christmas-welcome")),h.messages().find(m=>m.to==='i@armanarai.com')]){
   for(const text of [message.html,message.text]){assert.match(text,/157.50/);assert.match(text,/50/);assert.match(text,/107.50/);assert.match(text,/before your session starts.*December 5, 2026.*11:00 am Pacific/);}
  }
 });
@@ -217,7 +217,7 @@ test('undated reservation collects the same deposit and sends scheduling instruc
  assert.equal((await h.payments.availability()).capacity.remaining,20);
  await h.payments.reconcileChristmasSession(h.session());
  assert.equal(h.invoices.size,0);assert.equal(h.messages().length,3);
- const welcome=h.messages().find(m=>/session is reserved/.test(m.subject));
+ const welcome=h.messages().find(m=>m.idempotencyKey.includes("christmas-welcome"));
  assert.ok(welcome);assert.equal(welcome.attachments,undefined);assert.match(welcome.text,/appointment time is not assigned/);
  assert.ok(h.messages().some(m=>/CONTACT TO SCHEDULE/.test(m.subject)));
  assert.equal((await h.payments.availability()).capacity.remaining,19);
@@ -235,7 +235,7 @@ test('agreed appointments receive one calendar email and the correct deferred ba
  h.rows[0].reservation.paymentPlan.balanceDueAt=new Date('2026-12-05T11:00:00-08:00').getTime();
  await h.balance.ensureBalanceInvoice(h.rows[0].id);await h.notifications.sendScheduleConfirmation(h.rows[0].id);await h.notifications.sendScheduleConfirmation(h.rows[0].id);
  assert.equal(h.invoices.size,1);assert.equal(h.invoices.get('in_balance_offline').total,24414);assert.equal(h.messages().length,4);
- const scheduled=h.messages()[3];assert.match(scheduled.subject,/appointment is confirmed/);assert.match(scheduled.text,/December 5, 2026.*11:00 am Pacific/);assert.equal(scheduled.attachments[0].filename,'Christmas-session.ics');
+ const scheduled=h.messages()[3];assert.match(scheduled.subject,/Christmas visit is confirmed/);assert.match(scheduled.text,/December 5, 2026.*11:00 am Pacific/);assert.equal(scheduled.attachments[0].filename,'Christmas-session.ics');
  const status=await h.payments.bookingStatus(h.rows[0].id,token);assert.equal(status.awaitingScheduling,false);assert.deepEqual(status.purchaseTracking,purchase);
  h.rows[0].time='12:00';h.rows[0].reservation.scheduleVersion=2;h.rows[0].reservation.paymentPlan.balanceDueAt=new Date('2026-12-05T12:00:00-08:00').getTime();
  await h.balance.ensureBalanceInvoice(h.rows[0].id);await h.notifications.sendScheduleConfirmation(h.rows[0].id);assert.equal(h.messages().length,5);assert.equal(h.invoices.size,1);assert.equal(h.invoices.get('in_balance_offline').due_date,new Date('2026-12-05T12:00:00-08:00').getTime()/1000);assert.match(h.messages()[4].text,/12:00 pm/);

@@ -1,4 +1,5 @@
-import { test } from 'node:test';
+import { test, mock } from 'node:test';
+mock.timers.enable({apis:['Date'],now:new Date('2026-11-06T12:00:00Z')});
 import assert from 'node:assert/strict';
 import { claimSlot, overlaps, validSlot, mergeSeasonalInventory, markOwnerSoldOutSlots, publicSlots, recentBookings, recalculateReservationBlocks } from '../lib/christmas/inventory.ts';
 import { PACKAGES, ALBUM_ADDON, sessionQuote, seasonalSlots, scheduledTime } from '../lib/christmas/catalog.ts';
@@ -20,8 +21,8 @@ test('paid and held appointments remain unavailable, including locally expired h
  await assert.rejects(claimSlot(memoryStore({...slot,published:false}),slot.id,reservation('new'),true),/no longer available/);
 });
 test('base and all incremental album quantities have exact separate GST/PST totals',()=>{
- assert.equal(PACKAGES[0].minutes,30);assert.equal(PACKAGES[0].images,10);assert.equal(ALBUM_ADDON.pages,10);assert.equal(ALBUM_ADDON.images,20);
- const totals=[26250,33754,39914,44954],subtotals=[25000,31700,37200,41700],psts=[0,469,854,1169];
+ assert.equal(PACKAGES[0].minutes,60);assert.equal(PACKAGES[0].images,10);assert.equal(ALBUM_ADDON.pages,10);assert.equal(ALBUM_ADDON.images,20);
+ const totals=[15750,23254,29414,34454],subtotals=[15000,21700,27200,31700],psts=[0,469,854,1169];
  for(let n=0;n<=3;n++){const q=sessionQuote(n);assert.equal(q.total,totals[n]);assert.equal(q.subtotal,subtotals[n]);assert.equal(q.pst,psts[n]);}
  for(const n of [-1,4,0.5,NaN,'1',true]) assert.throws(()=>sessionQuote(n));
 });

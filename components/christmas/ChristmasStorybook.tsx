@@ -58,7 +58,7 @@ export default function ChristmasBookingStrip() {
   return <section className="xl-booking-strip xm-wrap" aria-label="Book your Christmas session">
     <div className="xl-booking-panel">
       <div className="xl-decoration" aria-hidden="true">{characters.map(c => <ChristmasCharacter key={c.id} character={c.id} />)}</div>
-      <div className="xl-booking-copy"><p className="xm-eyebrow">SANTA INCLUDED · NORTH VANCOUVER</p><h2>30 minutes. Three Christmas sets.</h2><p>10 edited digital photographs · $250 + GST</p></div>
+      <div className="xl-booking-copy"><p className="xm-eyebrow">SANTA INCLUDED · NORTH VANCOUVER</p><h2>60 minutes. Three Christmas sets.</h2><p>At least 10 edited digital photographs · $150 + GST</p></div>
       <a className="xm-button" href="#booking">Choose your time <span aria-hidden="true">↗</span></a>
     </div>
   </section>;

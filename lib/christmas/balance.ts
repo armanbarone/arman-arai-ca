@@ -3,9 +3,9 @@ import type Stripe from "stripe";
 import { stripeClient } from "@/lib/portal/stripe";
 import { BUSINESS } from "@/lib/portal/business";
 import { inventoryStore, updateSlot } from "./store";
-import { christmasCheckoutCatalog } from "./stripe-catalog";
+import { christmasCheckoutCatalog, christmasLegacyBalancePrice } from "./stripe-catalog";
 import { balanceDeadline, bookingPaymentSummary, DEPOSIT } from "./payment-plan";
-import { money } from "./catalog";
+import { money, PACKAGES, albumSubtotal } from "./catalog";
 import { christmasPaymentMode } from "./environment";
 
 /** A separate, linked balance invoice keeps the deposit receipt and taxes intact.
@@ -25,7 +25,7 @@ export async function ensureBalanceInvoice(slotId: string) {
       customer: plan.customerId, currency: "cad", collection_method: "send_invoice", auto_advance: false,
       pending_invoice_items_behavior: "exclude",
       ...(plan.balanceDueAt && plan.balanceDueAt > Date.now() ? { due_date: Math.floor(plan.balanceDueAt / 1000) } : { days_until_due: 0 }),
-      description: `Christmas session balance · ${r.id}. Order total ${money(bookingPaymentSummary(r).total)} CAD including tax. $50 deposit already paid and credited. Remaining ${money(expected)} CAD due ${balanceDeadline(slot.date, slot.time)}.`,
+      description: `Christmas session balance · ${r.id}. Order total ${money(bookingPaymentSummary(r).total)} including tax. $50 deposit already paid and credited. Remaining ${money(expected)} due ${balanceDeadline(slot.date, slot.time)}.`,
       footer: `Your $50 deposit receipt is separate. This invoice contains only the remaining session amount and any optional albums. Payment is due on arrival before the session starts. ${r.bookingDetails.cancellationPolicy}`,
       custom_fields: [{ name: "GST/HST registration", value: BUSINESS.gstHstNumber }],
       metadata: { service: "christmas-2026", slotId, bookingId: r.id, payment_kind: "balance", deposit_paid: String(DEPOSIT.total), original_due_at: String(Math.floor((plan.balanceDueAt ?? Date.now()) / 1000)) },
@@ -35,7 +35,9 @@ export async function ensureBalanceInvoice(slotId: string) {
   if (invoice.metadata?.bookingId !== r.id || invoice.metadata?.payment_kind !== "balance" || invoice.customer !== plan.customerId || invoice.livemode !== (christmasPaymentMode() === "live") || invoice.currency !== "cad") throw Error("Christmas balance invoice does not match its booking.");
   if (invoice.status === "draft") {
     const items = (await stripe.invoiceItems.list({ invoice: invoice.id, limit: 100 })).data;
-    const lines = [{ component: "session", price: catalog.balancePrice, rates: catalog.taxRates }, ...catalog.albumPrices.slice(0, r.albums ?? 0).map((price, i) => ({ component: `album-${i + 1}`, price, rates: catalog.albumTaxRates }))];
+    const originalSessionSubtotal = r.subtotalCents - albumSubtotal(r.albums ?? 0);
+    const balancePrice = originalSessionSubtotal === PACKAGES[0].price ? catalog.balancePrice : await christmasLegacyBalancePrice(originalSessionSubtotal);
+    const lines = [{ component: "session", price: balancePrice, rates: catalog.taxRates }, ...catalog.albumPrices.slice(0, r.albums ?? 0).map((price, i) => ({ component: `album-${i + 1}`, price, rates: catalog.albumTaxRates }))];
     for (const line of lines) {
       if (items.some(i => i.metadata?.payment_component === line.component)) continue;
       await stripe.invoiceItems.create({ customer: plan.customerId, invoice: invoice.id, pricing: { price: line.price }, quantity: 1, tax_rates: line.rates,
@@ -50,7 +52,7 @@ export async function ensureBalanceInvoice(slotId: string) {
   const due = Math.floor((plan.balanceDueAt ?? 0) / 1000);
   if (invoice.status === "open" && due * 1000 > Date.now() && invoice.due_date !== due) {
     invoice = await stripe.invoices.update(invoice.id, { due_date: due,
-      description: `Christmas session balance · ${r.id}. Order total ${money(bookingPaymentSummary(r).total)} CAD including tax. $50 deposit already paid and credited. Remaining ${money(expected)} CAD due ${balanceDeadline(slot.date, slot.time)}.` });
+      description: `Christmas session balance · ${r.id}. Order total ${money(bookingPaymentSummary(r).total)} including tax. $50 deposit already paid and credited. Remaining ${money(expected)} due ${balanceDeadline(slot.date, slot.time)}.` });
   }
   await updateSlot(slotId, s => { if (s.reservation?.id === r.id && s.reservation.paymentPlan) s.reservation.paymentPlan.balanceInvoiceUrl = invoice.hosted_invoice_url ?? undefined; });
   return invoice;

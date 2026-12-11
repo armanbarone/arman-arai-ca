@@ -1,7 +1,7 @@
 import "server-only";
 import { ConflictError, readJson, writeJson } from "@/lib/portal/store";
 import { seasonalSlots, BOOKING_POLICY } from "./catalog";
-import { mergeSeasonalInventory, markOwnerSoldOutSlots, recalculateReservationBlocks, overlaps, reservationCapacity, validSlot, type Reservation, type ChristmasSettings, type Slot, type InventoryStore } from "./inventory";
+import { mergeSeasonalInventory, markOwnerSoldOutSlots, recalculateReservationBlocks, overlaps, appointmentFits, reservationCapacity, validSlot, type Reservation, type ChristmasSettings, type Slot, type InventoryStore } from "./inventory";
 export const SETTINGS_PATH = "christmas/2026/settings.json";
 const INVENTORY_PATH = "christmas/2026/inventory.json";
 const CALENDAR_PATH = "christmas/2026/calendar.json";
@@ -61,7 +61,7 @@ export async function assignFlexibleReservation(id: string, date: string, time: 
     if (!slot?.flexible || slot.reservation?.status !== "paid") throw Error("Choose a paid reservation awaiting scheduling.");
     if (slot.date === date && slot.time === time) return;
     const target = row.data.slots.find(s => s.date === date && s.time === time && !s.flexible);
-    if (!target || target.manuallyBlocked || target.manuallySoldOut || row.data.slots.some(s => s.id !== id && s.reservation && overlaps(s, { date, time, reservation: slot.reservation }))) throw Error("That appointment is sold out or blocked. Choose another time.");
+    if (!target || !appointmentFits(row.data.slots, id, date, time, slot.reservation)) throw Error("That appointment is sold out, blocked, or too close to closing. Choose another time.");
     slot.date = date; slot.time = time; slot.reservation.scheduleVersion = (slot.reservation.scheduleVersion ?? 0) + 1;
     delete slot.reservation.googleCalendarSyncedAt;
     if (slot.reservation.paymentPlan) slot.reservation.paymentPlan.balanceDueAt = new Date(`${date}T${time}:00-08:00`).getTime();
@@ -78,7 +78,7 @@ export const inventoryStore: InventoryStore = {
     if (row.etag !== etag) throw new ConflictError();
     const at = row.data.slots.findIndex(s => s.id === id);
     if (at < 0) throw Error("Appointment not found.");
-    if (data.reservation && !row.data.slots[at].reservation && row.data.slots.some(s => s.id !== id && s.reservation && overlaps(s, data))) throw Error("That appointment overlaps an existing booking. Choose another time.");
+    if (data.reservation && !row.data.slots[at].reservation && !appointmentFits(row.data.slots, id, data.date, data.time, data.reservation)) throw Error("That appointment overlaps a booking or block, or ends after closing. Choose another time.");
     row.data.slots[at] = data;
     recalculateReservationBlocks(row.data.slots);
     await writeJson(CALENDAR_PATH, row.data, { etag });

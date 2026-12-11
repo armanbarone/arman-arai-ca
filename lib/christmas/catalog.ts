@@ -1,8 +1,8 @@
 // Prices and taxes are integer Canadian cents, including per-line rounding.
 export const PACKAGES = [{
-  id: "santa", name: "Christmas with Santa", tag: "YOUR FAMILY. A LITTLE SANTA MAGIC.", price: 25000, minutes: 30, images: 10, sets: 3, santa: true,
+  id: "santa", name: "Christmas with Santa", tag: "YOUR FAMILY. A LITTLE SANTA MAGIC.", price: 15000, minutes: 60, images: 10, sets: 3, santa: true,
   description: "A private Christmas visit, a story to share, and photographs of your favourite people.",
-  features: ["A 30-minute session with Santa", "10 edited, full-resolution digital photographs", "Photographs across all three Christmas sets", "Santa letter mailed to the kids", "A complimentary printed keepsake as a thank-you gift", "Cookies and warm milk for a cozy Christmas visit", "Private online gallery + personal print rights"],
+  features: ["A 60-minute session with Santa", "At least 10 edited, full-resolution digital photographs", "Photographs across all three Christmas sets", "Santa letter mailed to the kids", "A complimentary printed keepsake as a thank-you gift", "Cookies and warm milk for a cozy Christmas visit", "Private online gallery + personal print rights"],
 }] as const;
 export const ALBUM_ADDON = { name: "Christmas keepsake album", pages: 10, images: 20, prices: [6700, 5500, 4500], description: "A 10-page printed album with 20 photographs, hand-delivered across Greater Vancouver, as far as Surrey." } as const;
 export const GST_PERCENT = 5, PST_PERCENT = 7;
@@ -33,7 +33,11 @@ export interface Availability {
   cancellationPolicy: string; publishableKey: string; message?: string; recentBookings?: RecentBooking[];
   capacity?: { limit: number; remaining: number; checkoutAvailable: number };
 }
-export const RESERVATION_LIMIT = 50;
+export const RESERVATION_LIMIT = 25;
+// Owner reported seven occupied sessions on December 10. Two genuine paid
+// reservations already exist online; the other five are owner allocations.
+// These consume capacity without fabricating orders or payment events.
+export const OWNER_RESERVED_SESSIONS = 5;
 export const RESERVATION_REQUEST = "christmas-reservation";
 export const FLEXIBLE_SESSION_WINDOW = "December 1–14, 2026";
 export const PERSONAL_SCHEDULING = "Arman will personally contact you after payment to arrange your session for December 1–14, 2026.";
@@ -41,7 +45,7 @@ export const reservationPolicy = (policy: string) => `Your $50 deposit reserves 
 export const CALENDAR_START = "2026-11-01", SEASON_START = "2026-11-09", SEASON_END = "2026-12-20";
 export const BLOCKED_DATES = new Set(["2026-12-10", "2026-12-11", "2026-12-12"]);
 export const BOOKING_POLICY = "Cancel at least 48 hours before your appointment for a full refund. Cancellations within 48 hours are non-refundable. One reschedule is free, subject to an available appointment on or before December 20, 2026. Contact i@armanarai.com to cancel or reschedule.";
-// Thirty-minute appointments start on the hour and half-hour.
+// Appointment starts use a half-hour grid; scheduling checks the full package duration.
 export function dayHours(date: string): [number, number] {
   const weekday = new Date(date + "T12:00:00Z").getUTCDay();
   return weekday === 0 ? [12, 15] : weekday === 6 ? [10, 16] : [9, 17];
@@ -68,5 +72,5 @@ export function seasonalSlots(): PublicSlot[] {
 }
 export const PREVIEW_AVAILABILITY: Availability = {
   mode: "preview", location: "583 E Kings Rd, North Vancouver, BC V7N 1J2", publishableKey: "", cancellationPolicy: BOOKING_POLICY,
-  slots: seasonalSlots(), recentBookings: [], capacity: { limit: 50, remaining: 50, checkoutAvailable: 50 },
+  slots: seasonalSlots(), recentBookings: [], capacity: { limit: 25, remaining: 18, checkoutAvailable: 18 },
 };

@@ -1,3 +1,5 @@
+const { mock: clockMock } = require('node:test');
+clockMock.timers.enable({apis:['Date'],now:new Date('2026-11-06T12:00:00Z')});
 // Offline tests: all Stripe, storage and email calls are explicit in-memory doubles.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -24,13 +26,13 @@ function harness({ failQuestionnaireOnce = false, failWelcomeOnce = false, failC
     update:async(id,p)=>{Object.assign(invoices.get(id),p);return structuredClone(invoices.get(id));},
     pay:async(id,p)=>{assert.equal(p.paid_out_of_band,true);balancePayCalls++;const i=invoices.get(id);i.status='paid';i.amount_paid=i.total;return structuredClone(i);},
     finalizeInvoice:async id=>{const i=invoices.get(id);i.status='open';i.hosted_invoice_url='https://invoice.stripe.com/balance-offline';return structuredClone(i);},
-  }, invoiceItems:{list:async p=>({data:invoiceItems.filter(i=>i.invoice===p.invoice)}),create:async p=>{if(failAlbumLineOnce&&p.metadata.payment_component==='album-1'){failAlbumLineOnce=false;throw Error('Offline album line failure');}const amounts={price_balance:20238,price_first:6700,price_second:5500,price_third:4500};const net=amounts[p.pricing.price];assert.ok(net);const total=net+Math.round(net*.05)+(p.tax_rates.includes('txr_pst')?Math.round(net*.07):0);invoiceItems.push({...p,net,total});invoices.get(p.invoice).total+=total;return p;}} };
+  }, invoiceItems:{list:async p=>({data:invoiceItems.filter(i=>i.invoice===p.invoice)}),create:async p=>{if(failAlbumLineOnce&&p.metadata.payment_component==='album-1'){failAlbumLineOnce=false;throw Error('Offline album line failure');}const amounts={price_balance:10238,price_legacy_balance:20238,price_first:6700,price_second:5500,price_third:4500};const net=amounts[p.pricing.price];assert.ok(net);const total=net+Math.round(net*.05)+(p.tax_rates.includes('txr_pst')?Math.round(net*.07):0);invoiceItems.push({...p,net,total});invoices.get(p.invoice).total+=total;return p;}} };
   const load = loader({
     'next/cache':{revalidatePath:()=>{}}, 'next/navigation':{redirect:()=>{throw Error('Unexpected redirect');}}, '@/lib/portal/auth':{requireAdmin:async()=>({email:'studio@example.invalid'})},
     '@/lib/portal/stripe': { stripeClient: () => stripe, stripeConfiguration: async () => ({ mode: 'live', webhookId:'we_offline' }), connectStripe: async () => { throw Error('Unexpected external setup'); }, paymentSetupStatus: async () => ({ connected: true }) },
     '@/lib/portal/email': { sendEmail: async opts => { if(failWelcomeOnce && opts.idempotencyKey.includes("welcome")){failWelcomeOnce=false;throw Error("Offline welcome failure");} if(failQuestionnaireOnce && opts.idempotencyKey.includes("questionnaire")){failQuestionnaireOnce=false;throw Error("Offline mail failure");} emails++;messages.push(opts); }, layout: ({ bodyHtml }) => bodyHtml, esc: String },
     '@/lib/portal/store': { readJson: async () => null, writeJson: async () => {}, ConflictError: class extends Error {} },
-    './stripe-catalog': { christmasCheckoutCatalog: async () => ({ price: 'price_base', depositPrice:'price_deposit', balancePrice:'price_balance', albumPrices: ['price_first', 'price_second', 'price_third'], taxRates: ['txr_gst'], albumTaxRates: ['txr_gst', 'txr_pst'] }) },
+    './stripe-catalog': { christmasLegacyBalancePrice:async amount=>{assert.equal(amount,25000);return 'price_legacy_balance';}, christmasCheckoutCatalog: async () => ({ price: 'price_base', depositPrice:'price_deposit', balancePrice:'price_balance', albumPrices: ['price_first', 'price_second', 'price_third'], taxRates: ['txr_gst'], albumTaxRates: ['txr_gst', 'txr_pst'] }) },
     './store': { settings: async () => cfg, allSlots: async () => structuredClone(rows), claimFlexibleReservation:async r=>{rows[0]={id:`2026-reservation_${r.id.slice(-20)}`,date:'',time:'',flexible:true,santa:true,published:false,reservation:r};return structuredClone(rows[0]);}, inventoryStore: store, updateSlot: async (id, change) => { for(let attempt=0;attempt<5;attempt++){const row = await store.read(id); change(row.data); try{await store.write(id, row.data, row.etag); return row.data;}catch(error){if(!(error instanceof MemoryConflict))throw error;}}throw Error('Memory write retries exceeded'); } },
     './google-calendar': { syncChristmasCalendar: async()=>{calendarCalls++;if(failCalendarOnce){failCalendarOnce=false;throw Error('Offline calendar failure');}return{status:'synced'};} },
   });
@@ -46,7 +48,7 @@ test('checkout charges exactly $50 including GST; album lines and tax go onto th
     assert.equal(h.rows[0].reservation.packageSnapshot.images, n ? 20 : 10); assert.equal(c.invoice_creation.enabled, true); assert.equal(c.payment_intent_data.receipt_email,'offline@example.invalid'); assert.equal(new URL(c.success_url).pathname,'/christmas/confirmation');
     assert.match(c.custom_text.submit.message,/before your session starts.*December 5, 2026.*11:00 am Pacific/);
     await h.payments.reconcileChristmasSession(h.session());
-    const expected=[26250,33754,39914,44954][n]; const r=h.rows[0].reservation;
+    const expected=[15750,23254,29414,34454][n]; const r=h.rows[0].reservation;
     assert.equal(r.totalCents,expected);assert.equal(r.paidCents,5000);assert.equal(h.invoices.get(r.paymentPlan.balanceInvoiceId).total,expected-5000);
     assert.equal(h.invoiceItems.length,n+1);assert.deepEqual(h.invoiceItems[0].tax_rates,['txr_gst']);
     for(const line of h.invoiceItems.slice(1))assert.deepEqual(line.tax_rates,['txr_gst','txr_pst']);
@@ -86,10 +88,10 @@ test('the retired $10 price and verification flag cannot override checkout prici
   assert.equal(h.created(), undefined);
 });
 test('paid reconciliation marks sold and retries cannot duplicate confirmations', async () => {
-  const h = harness(); await h.payments.startCheckout(h.input(3)); assert.equal((await h.payments.availability()).capacity.checkoutAvailable, 49);
+  const h = harness(); await h.payments.startCheckout(h.input(3)); assert.equal((await h.payments.availability()).capacity.checkoutAvailable, 19);
   await h.payments.reconcileChristmasSession(h.session('unpaid')); assert.equal(h.rows[0].reservation.status, 'pending'); assert.equal(h.emails(), 0);
   await assert.rejects(h.payments.reconcileChristmasSession({ ...h.session(), amount_total: 1 }), /mismatch/);
-  await h.payments.reconcileChristmasSession(h.session()); assert.equal((await h.payments.availability()).capacity.remaining, 49); assert.equal(h.emails(), 3);
+  await h.payments.reconcileChristmasSession(h.session()); assert.equal((await h.payments.availability()).capacity.remaining, 19); assert.equal(h.emails(), 3);
   await h.payments.reconcileChristmasSession(h.session()); assert.equal(h.emails(), 3);
   await h.payments.reconcileChristmasSession({ ...h.session('unpaid'), status: 'expired' }); assert.equal(h.rows[0].reservation.status, 'paid');
 });
@@ -158,18 +160,27 @@ test('balance invoice retry preserves confirmation and never duplicates lines, i
 test('balance payment clears the amount owed once, emails a receipt and keeps Purchase value at the deposit', async()=>{
  const h=harness();const started=await h.payments.startCheckout(h.input(1));await h.payments.reconcileChristmasSession(h.session());
  const invoice=h.paidBalance();await h.payments.reconcileChristmasInvoice(invoice);await h.payments.reconcileChristmasInvoice(invoice);
- assert.equal(h.rows[0].reservation.paidCents,33754);assert.equal(h.emails(),4);assert.match(h.messages().at(-1).text,/Nothing remains owing/);
+ assert.equal(h.rows[0].reservation.paidCents,23254);assert.equal(h.emails(),4);assert.match(h.messages().at(-1).text,/Nothing remains owing/);
  const token=new URL(started.returnUrl).searchParams.get('token'),result=await h.payments.bookingStatus(h.rows[0].id,token);
  assert.equal(result.balanceCents,0);assert.equal(result.purchaseTracking.paidCents,5000);
- await h.payments.reconcileChristmasSession(h.session());assert.equal(h.rows[0].reservation.paidCents,33754);assert.equal(h.emails(),4);
+ await h.payments.reconcileChristmasSession(h.session());assert.equal(h.rows[0].reservation.paidCents,23254);assert.equal(h.emails(),4);
  await assert.rejects(h.payments.reconcileChristmasInvoice({...invoice,amount_paid:1}),/does not match/);
 });
 
 test('deposit welcome and studio alert state full total, amount paid and exact balance deadline',async()=>{
  const h=harness();await h.payments.startCheckout(h.input(0));await h.payments.reconcileChristmasSession(h.session());
  for(const message of [h.messages().find(m=>/session guide/.test(m.subject)),h.messages().find(m=>m.to==='i@armanarai.com')]){
-  for(const text of [message.html,message.text]){assert.match(text,/262.50/);assert.match(text,/50/);assert.match(text,/212.50/);assert.match(text,/before your session starts.*December 5, 2026.*11:00 am Pacific/);}
+  for(const text of [message.html,message.text]){assert.match(text,/157.50/);assert.match(text,/50/);assert.match(text,/107.50/);assert.match(text,/before your session starts.*December 5, 2026.*11:00 am Pacific/);}
  }
+});
+
+test('an earlier $250 deposit booking keeps its $212.50 balance and 30-minute promise',async()=>{
+ const h=harness();await h.payments.startCheckout(h.input(0));const r=h.rows[0].reservation;
+ r.subtotalCents=25000;r.totalCents=26250;r.packageSnapshot.minutes=30;
+ await h.payments.reconcileChristmasSession(h.session());
+ assert.equal(h.invoices.get('in_balance_offline').total,21250);
+ assert.equal(h.invoiceItems[0].pricing.price,'price_legacy_balance');
+ assert.equal(r.packageSnapshot.minutes,30);assert.equal(r.totalCents,26250);
 });
 
 test('legacy full-price and historical $10 bookings retain their paid totals without a new balance',async()=>{
@@ -186,7 +197,7 @@ test('a partial draft-invoice failure resumes its saved invoice and does not rep
  await assert.rejects(h.payments.reconcileChristmasSession(h.session()),/Offline album line failure/);
  assert.equal(h.invoiceItems.length,1);assert.ok(h.rows[0].reservation.paymentPlan.balanceInvoiceId);assert.equal(h.emails(),3);
  await h.payments.reconcileChristmasSession(h.session());assert.equal(h.invoiceCreates(),1);assert.equal(h.invoiceItems.length,3);
- assert.equal(h.invoices.get('in_balance_offline').total,34914);
+ assert.equal(h.invoices.get('in_balance_offline').total,24414);
 });
 
 test('recording an in-person balance requires an explicit received acknowledgment and never charges a card',async()=>{
@@ -194,7 +205,7 @@ test('recording an in-person balance requires an explicit received acknowledgmen
  const form=new FormData();form.set('id',h.rows[0].id);
  await assert.rejects(h.actions.recordChristmasBalancePayment(form),/actually received/);assert.equal(h.balancePayCalls(),0);
  form.set('received','on');await h.actions.recordChristmasBalancePayment(form);await h.actions.recordChristmasBalancePayment(form);
- assert.equal(h.balancePayCalls(),1);assert.equal(h.rows[0].reservation.paidCents,26250);assert.equal(h.emails(),4);
+ assert.equal(h.balancePayCalls(),1);assert.equal(h.rows[0].reservation.paidCents,15750);assert.equal(h.emails(),4);
 });
 
 
@@ -203,16 +214,16 @@ test('undated reservation collects the same deposit and sends scheduling instruc
  assert.equal(h.rows[0].date,'');assert.equal(h.rows[0].time,'');assert.equal(h.rows[0].reservation.paymentPlan.balanceDueAt,undefined);
  assert.match(h.created().custom_text.submit.message,/personally contact.*December 1–14/);
  assert.doesNotMatch(h.created().invoice_creation.invoice_data.description,/Invalid Date|NaN/);
- assert.equal((await h.payments.availability()).capacity.remaining,50);
+ assert.equal((await h.payments.availability()).capacity.remaining,20);
  await h.payments.reconcileChristmasSession(h.session());
  assert.equal(h.invoices.size,0);assert.equal(h.messages().length,3);
  const welcome=h.messages().find(m=>/session is reserved/.test(m.subject));
  assert.ok(welcome);assert.equal(welcome.attachments,undefined);assert.match(welcome.text,/appointment time is not assigned/);
  assert.ok(h.messages().some(m=>/CONTACT TO SCHEDULE/.test(m.subject)));
- assert.equal((await h.payments.availability()).capacity.remaining,49);
+ assert.equal((await h.payments.availability()).capacity.remaining,19);
  const token=new URL(h.created().success_url).searchParams.get('token');
  const status=await h.payments.bookingStatus(h.rows[0].id,token);assert.equal(status.awaitingScheduling,true);assert.equal(status.purchaseTracking.paidCents,5000);assert.doesNotMatch(status.cancellationPolicy,/December 20, 2026/);
- await h.payments.reconcileChristmasSession(h.session());assert.equal(h.messages().length,3);assert.equal((await h.payments.availability()).capacity.remaining,49);
+ await h.payments.reconcileChristmasSession(h.session());assert.equal(h.messages().length,3);assert.equal((await h.payments.availability()).capacity.remaining,19);
 });
 
 
@@ -223,7 +234,7 @@ test('agreed appointments receive one calendar email and the correct deferred ba
  Object.assign(h.rows[0],{date:'2026-12-05',time:'11:00'});Object.assign(h.rows[0].reservation,{scheduleVersion:1});
  h.rows[0].reservation.paymentPlan.balanceDueAt=new Date('2026-12-05T11:00:00-08:00').getTime();
  await h.balance.ensureBalanceInvoice(h.rows[0].id);await h.notifications.sendScheduleConfirmation(h.rows[0].id);await h.notifications.sendScheduleConfirmation(h.rows[0].id);
- assert.equal(h.invoices.size,1);assert.equal(h.invoices.get('in_balance_offline').total,34914);assert.equal(h.messages().length,4);
+ assert.equal(h.invoices.size,1);assert.equal(h.invoices.get('in_balance_offline').total,24414);assert.equal(h.messages().length,4);
  const scheduled=h.messages()[3];assert.match(scheduled.subject,/appointment is confirmed/);assert.match(scheduled.text,/December 5, 2026.*11:00 am Pacific/);assert.equal(scheduled.attachments[0].filename,'Christmas-session.ics');
  const status=await h.payments.bookingStatus(h.rows[0].id,token);assert.equal(status.awaitingScheduling,false);assert.deepEqual(status.purchaseTracking,purchase);
  h.rows[0].time='12:00';h.rows[0].reservation.scheduleVersion=2;h.rows[0].reservation.paymentPlan.balanceDueAt=new Date('2026-12-05T12:00:00-08:00').getTime();

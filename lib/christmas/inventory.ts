@@ -1,6 +1,6 @@
 import type { PackageId } from "./catalog";
 import { createHash } from "node:crypto";
-import { isSeasonDate, scheduledTime, RESERVATION_LIMIT, type PublicSlot, type RecentBooking } from "./catalog.ts";
+import { isSeasonDate, scheduledTime, dayHours, RESERVATION_LIMIT, OWNER_RESERVED_SESSIONS, type PublicSlot, type RecentBooking } from "./catalog.ts";
 import type { FamilyQuestionnaire } from "./questionnaire-schema";
 import type { DepositPlan } from "./payment-plan";
 import type { ChristmasMetaAttribution } from "./meta";
@@ -42,10 +42,10 @@ export interface InventoryStore {
 }
 export const SLOT_PATTERN = /^2026-(?:(?:11|12)-\d{2}_\d{4}|reservation_[a-f0-9]{20})$/;
 export const awaitingSchedule = (s: Pick<Slot, "flexible" | "date" | "time">) => !!s.flexible && (!s.date || !s.time);
-export function reservationCapacity(rows: Slot[], includeTests = false) {
+export function reservationCapacity(rows: Slot[], includeTests = false, ownerReserved = OWNER_RESERVED_SESSIONS) {
   const reservations = rows.flatMap(s => s.reservation && !s.reservation.ownerPaymentCheck && (includeTests || !s.reservation.testMode) ? [s.reservation] : []);
   const paid = reservations.filter(r => r.status === "paid").length;
-  return { limit: RESERVATION_LIMIT, remaining: Math.max(0, RESERVATION_LIMIT - paid), checkoutAvailable: Math.max(0, RESERVATION_LIMIT - reservations.length) };
+  return { limit: RESERVATION_LIMIT, remaining: Math.max(0, RESERVATION_LIMIT - ownerReserved - paid), checkoutAvailable: Math.max(0, RESERVATION_LIMIT - ownerReserved - reservations.length) };
 }
 export function validSlot(date: string, time: string) {
   return isSeasonDate(date) && scheduledTime(date, time);
@@ -54,7 +54,13 @@ export function allocatedMinutes(reservation?: Pick<Reservation, "packageSnapsho
   if (!reservation) return 30;
   const minutes = reservation.packageSnapshot?.minutes ?? 20;
   // Honour the time already promised to legacy 20/45-minute bookings.
-  return minutes === 30 ? 30 : minutes + (minutes <= 20 ? 10 : 15);
+  return minutes === 30 || minutes === 60 ? minutes : minutes + (minutes <= 20 ? 10 : 15);
+}
+export function appointmentFits(rows: Slot[], id: string, date: string, time: string, reservation: Reservation) {
+  const candidate = { date, time, reservation };
+  const [hour, minute] = time.split(":").map(Number);
+  if (!validSlot(date, time) || hour * 60 + minute + allocatedMinutes(reservation) > dayHours(date)[1] * 60) return false;
+  return !rows.some(s => s.id !== id && (s.reservation || s.manuallyBlocked || s.manuallySoldOut) && overlaps(s, candidate));
 }
 export function overlaps(a: Pick<Slot, "date" | "time" | "reservation">, b: Pick<Slot, "date" | "time" | "reservation">) {
   const minutes = (t: string) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };

@@ -69,7 +69,7 @@ export default function ChristmasBooking({ data, loading, selectedDate, selected
         </div>
         {!daySlots.some(s => s.available) && <p className="xm-booking-note" role="status">{daySlots.some(s => s.status === "sold") ? "This date is sold out. Please choose another date." : "No appointments on this date. Please choose another date."}</p>}
         {selected && <div className="xm-booking-ready" ref={bookingRef}>
-          <p className="xm-booking-selection">{timeLabel(selected.time)} · 30 minutes with Santa</p>
+          <p className="xm-booking-selection">{timeLabel(selected.time)} · 60 minutes with Santa</p>
           <section className="xm-booking-albums" aria-labelledby="xm-album-title">
             <p className="xm-album-optional">OPTIONAL EXTRA</p>
             <h4 id="xm-album-title">Add a printed album</h4>
@@ -79,7 +79,7 @@ export default function ChristmasBooking({ data, loading, selectedDate, selected
             </select>
             <p>Album buyers receive 20 edited digital photos.</p>
           </section>
-          <p className="xm-booking-total"><span>Total <small>CAD, including tax</small></span><strong>{money(quote.total)}</strong></p>
+          <p className="xm-booking-total"><span>Total <small>Including tax</small></span><strong>{money(quote.total)}</strong></p>
           <p className="xm-booking-payment">Pay <strong>$50 today</strong>. Remaining <strong>{money(quote.balance)}</strong> due on arrival, before your session starts. All amounts include tax.</p>
           <button type="button" className="xm-button" disabled={busy} onClick={onBook}>Reserve with $50 <span aria-hidden="true">↗</span></button>
           <p className="xm-booking-reassurance">{data.mode === "preview" ? "Preview only · No payment or booking" : "Secure payment with Stripe · Your session guide follows by email"}</p>

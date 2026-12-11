@@ -1,3 +1,5 @@
+const { mock: clockMock } = require('node:test');
+clockMock.timers.enable({apis:['Date'],now:new Date('2026-11-06T12:00:00Z')});
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {loader}=require('./wedding-test-loader.cjs');

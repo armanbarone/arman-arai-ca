@@ -29,5 +29,5 @@ export function balanceDeadline(date: string, time: string) {
 }
 export function bookingPaymentText(r: Reservation, date: string, time: string) {
   const p = bookingPaymentSummary(r);
-  return r.paymentPlan ? `Order total ${money(p.total)} CAD including tax · Paid ${money(p.paid)} CAD · Balance ${money(p.balance)} CAD${p.balance ? ` due ${balanceDeadline(date, time)}` : " · Paid in full"}` : `Paid ${money(p.paid)} CAD`;
+  return r.paymentPlan ? `Order total ${money(p.total)} including tax · Paid ${money(p.paid)} · Balance ${money(p.balance)}${p.balance ? ` due ${balanceDeadline(date, time)}` : " · Paid in full"}` : `Paid ${money(p.paid)}`;
 }

@@ -4,9 +4,10 @@ import { useEffect } from "react";
 
 export default function ImageProtect() {
   useEffect(() => {
-    // Block right-click on images
+    // Block right-click on images (except on dedicated client-download albums)
     const blockContextMenu = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
+      if (target.closest("[data-allow-download]")) return;
       if (
         target.tagName === "IMG" ||
         target.closest(".hero-grid-photo") ||

@@ -1,0 +1,1122 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Farshid & Afrouz — Dark Romance Candlelit Fine-Art Wedding Album
+   Physical lay-flat Persian (RTL) heirloom book aesthetic with true-aspect-ratio
+   uncropped plates, analog film grain atmosphere, and 1-click R2 master downloads.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.albumRoot {
+  --table: #080606;
+  --cloth: #171011;
+  --cloth-deep: #0f0a0b;
+  --paper: #161211;
+  --paper-warm: #1d1614;
+  --ivory: #f0e6d6;
+  --ivory-soft: #d5c5b2;
+  --muted: #9f8b7a;
+  --gold: #c9a672;
+  --gold-bright: #e2c596;
+  --gold-dim: rgba(201, 166, 114, 0.28);
+  --gold-hairline: rgba(201, 166, 114, 0.16);
+  --wine: #5c1f29;
+  --ember: rgba(164, 78, 42, 0.18);
+
+  position: relative;
+  background:
+    radial-gradient(ellipse 75% 42% at 50% 8%, rgba(110, 44, 28, 0.22), transparent 70%),
+    radial-gradient(ellipse 60% 36% at 50% 56%, rgba(82, 26, 36, 0.15), transparent 72%),
+    var(--table);
+  color: var(--ivory);
+  font-family: var(--font-fa-ui), "Vazirmatn", Tahoma, sans-serif;
+  overflow-x: clip;
+  isolation: isolate;
+}
+
+/* Subtle analog 35mm film grain over the darkroom backdrop & paper margins only */
+.albumRoot::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0.085;
+  mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* ── CLOSED HARDCOVER OPENING STAGE ─────────────────────────────────────────── */
+
+.coverStage {
+  position: relative;
+  min-height: min(92svh, 860px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(4.5rem, 6.5vh, 5.8rem) 1.5rem clamp(2.2rem, 4vh, 3.2rem);
+  gap: clamp(1.15rem, 2.2vh, 1.85rem);
+}
+
+.studioMark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-family: var(--font-jost), sans-serif;
+  font-size: 9.5px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.82;
+}
+
+.studioMark span {
+  color: var(--ivory-soft);
+  opacity: 0.55;
+}
+
+/* Physical closed Persian (RTL) linen-bound hardcover book */
+.closedBookWrap {
+  position: relative;
+  width: min(88vw, 450px);
+  filter: drop-shadow(0 38px 64px rgba(0, 0, 0, 0.84));
+}
+
+.closedBook {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(1.8rem, 3.4vw, 2.7rem) clamp(2rem, 3.8vw, 3rem) clamp(1.9rem, 3.5vw, 2.6rem);
+  border-radius: 5px 2px 2px 5px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 240, 220, 0.015) 0 1px,
+      transparent 1px 3px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 240, 220, 0.015) 0 1px,
+      transparent 1px 3px
+    ),
+    radial-gradient(ellipse 90% 70% at 45% 24%, #261519 0%, #150e10 62%, #0e090a 100%);
+  border: 1px solid rgba(201, 166, 114, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 198, 0.14),
+    inset -18px 0 26px rgba(0, 0, 0, 0.55),
+    /* Stacked archival paper-block protruding along the LEFT opening edge (RTL book) */
+    -5px 3px 0 #1f1916,
+    -6px 3px 0 rgba(201, 166, 114, 0.34),
+    -9px 6px 0 #171210,
+    -10px 6px 0 rgba(201, 166, 114, 0.24),
+    -14px 9px 0 #110d0c;
+  text-align: center;
+  isolation: isolate;
+}
+
+/* Right-hand bound spine hinge groove (authentic Persian RTL book) */
+.closedBook::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 18px;
+  width: 2px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 224, 180, 0.12),
+    rgba(0, 0, 0, 0.75)
+  );
+  pointer-events: none;
+}
+
+/* Debossed inner antique-gold foil hairline border */
+.closedBook::after {
+  content: "";
+  position: absolute;
+  inset: 13px 28px 13px 14px;
+  border: 0.75px solid rgba(201, 166, 114, 0.28);
+  pointer-events: none;
+}
+
+.coverKicker {
+  margin: 0 0 1.2rem;
+  font-size: 12.5px;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+}
+
+/* Uncropped inset cameo portrait on the hardcover */
+.coverCameo {
+  position: relative;
+  display: inline-flex;
+  max-width: min(230px, 62vw);
+  padding: 6px;
+  background: #0b0808;
+  border: 1px solid rgba(201, 166, 114, 0.42);
+  box-shadow:
+    0 0 0 3px #140d0f,
+    0 0 0 4px rgba(201, 166, 114, 0.16),
+    0 18px 34px rgba(0, 0, 0, 0.65);
+  text-decoration: none;
+  transition: transform 0.4s ease, border-color 0.35s ease;
+}
+
+.coverCameo:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold-bright);
+}
+
+.coverCameoImg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 252px;
+  object-fit: contain;
+}
+
+.coverTitle {
+  font-family: var(--font-fa-display), var(--font-fa-poem), serif;
+  font-weight: 400;
+  font-size: clamp(44px, 6.2vw, 68px);
+  line-height: 1.45;
+  margin: 1.15rem 0 0.25rem;
+  color: var(--ivory);
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.7);
+}
+
+.coverTitle span {
+  color: var(--gold);
+  font-size: 0.62em;
+  margin: 0 0.14em;
+}
+
+.coverEpigraph {
+  font-family: var(--font-fa-poem), Georgia, serif;
+  font-size: clamp(14.5px, 1.4vw, 17px);
+  line-height: 2.05;
+  color: var(--ivory-soft);
+  margin: 0.35rem 0 0;
+  white-space: pre-line;
+}
+
+.coverRule {
+  width: 48px;
+  height: 1px;
+  margin: 1.1rem auto 0.9rem;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.coverDateLatin {
+  font-family: var(--font-jost), sans-serif;
+  font-size: 8.5px;
+  letter-spacing: 0.32em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.coverActions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.openAlbumBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.8rem 2.2rem;
+  border: 1px solid rgba(201, 166, 114, 0.48);
+  background: linear-gradient(180deg, rgba(92, 31, 41, 0.46), rgba(32, 16, 19, 0.72));
+  color: var(--ivory);
+  font-size: 15px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.3s ease, border-color 0.3s ease, transform 0.25s ease;
+}
+
+.openAlbumBtn:hover {
+  background: linear-gradient(180deg, rgba(116, 39, 52, 0.65), rgba(48, 20, 25, 0.85));
+  border-color: var(--gold-bright);
+  transform: translateY(-1px);
+}
+
+.coverHint {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* ── OPEN LAY-FLAT HEIRLOOM WEDDING ALBUM ──────────────────────────────────── */
+
+.bookSection {
+  position: relative;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: clamp(2rem, 4.5vh, 4rem) clamp(0.9rem, 3.2vw, 3rem) clamp(3.5rem, 6vh, 5rem);
+  touch-action: pan-y;
+}
+
+/* Silk bookmark chapter ribbon */
+.chapterRibbon {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 auto 1.6rem;
+  max-width: 1180px;
+}
+
+.chapterTab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.95rem;
+  border: 1px solid rgba(201, 166, 114, 0.16);
+  background: rgba(24, 18, 18, 0.62);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.chapterTab:hover {
+  color: var(--ivory);
+  border-color: rgba(201, 166, 114, 0.42);
+}
+
+.chapterTabActive {
+  color: var(--ivory);
+  border-color: var(--gold);
+  background: linear-gradient(180deg, rgba(92, 31, 41, 0.56), rgba(34, 18, 21, 0.8));
+}
+
+.chapterTabNum {
+  font-family: var(--font-fa-poem), serif;
+  color: var(--gold);
+  font-size: 12px;
+}
+
+/* Outer hardbound cover overhang wrapping the open spread */
+.bookCase {
+  position: relative;
+  width: min(100%, 1340px);
+  margin: 0 auto;
+  padding: 11px 16px;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 240, 220, 0.014) 0 1px,
+      transparent 1px 3px
+    ),
+    linear-gradient(180deg, #211618 0%, #140e10 50%, #1c1315 100%);
+  border: 1px solid rgba(201, 166, 114, 0.22);
+  box-shadow:
+    0 34px 72px rgba(0, 0, 0, 0.85),
+    0 6px 20px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 232, 198, 0.11);
+}
+
+/* Open spread page block with dynamic stacked page edges */
+.openSpreadShell {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  perspective: 2400px;
+}
+
+.pageEdgeRight,
+.pageEdgeLeft {
+  flex-shrink: 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #2d241f 0 1px,
+    #14100f 1px 2.5px,
+    rgba(201, 166, 114, 0.22) 2.5px 3px
+  );
+  transition: width 0.35s ease;
+}
+
+.pageEdgeRight {
+  border-radius: 0 2px 2px 0;
+  border-left: 1px solid rgba(0, 0, 0, 0.7);
+}
+
+.pageEdgeLeft {
+  border-radius: 2px 0 0 2px;
+  border-right: 1px solid rgba(0, 0, 0, 0.7);
+}
+
+/* The 2-page lay-flat open book stage (RTL: right page is first child, left page is second) */
+.bookStage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: min(74svh, 760px);
+  min-height: 540px;
+  background: var(--paper);
+  border: 1px solid rgba(201, 166, 114, 0.14);
+  overflow: hidden;
+  transform-style: preserve-3d;
+}
+
+/* Subtle paper grain & warm radial tone across both pages */
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(1.1rem, 2.2vw, 2.2rem) clamp(1.3rem, 2.8vw, 2.8rem) clamp(1.9rem, 2.7vw, 2.5rem);
+  background:
+    radial-gradient(ellipse 85% 75% at 50% 48%, rgba(44, 30, 27, 0.45), transparent 72%),
+    var(--paper);
+  overflow: hidden;
+}
+
+.rightPage {
+  padding-left: clamp(1.8rem, 3.2vw, 3.2rem);
+}
+
+.leftPage {
+  padding-right: clamp(1.8rem, 3.2vw, 3.2rem);
+}
+
+/* Fine deckle/inner editorial frame line inside each book folio */
+.page::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 0.5px solid rgba(201, 166, 114, 0.085);
+  pointer-events: none;
+}
+
+.rightPage::before {
+  left: 0;
+  border-left: none;
+}
+
+.leftPage::before {
+  right: 0;
+  border-right: none;
+}
+
+/* Realistic lay-flat center binding spine & curved page shadow */
+.spineGutter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 68px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 8;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.16) 24%,
+    rgba(0, 0, 0, 0.54) 47%,
+    rgba(220, 186, 134, 0.16) 50%,
+    rgba(0, 0, 0, 0.58) 53%,
+    rgba(0, 0, 0, 0.18) 76%,
+    transparent 100%
+  );
+}
+
+/* 3D Leaf-turn animation overlay */
+.turnLeaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  pointer-events: none;
+  z-index: 12;
+  background: linear-gradient(90deg, #1b1413, #110d0d 50%, #1d1615);
+  border: 1px solid rgba(201, 166, 114, 0.22);
+  box-shadow: 0 0 38px rgba(0, 0, 0, 0.85);
+}
+
+/* RTL forward turn: left leaf swings across the center spine toward the right */
+.turnLeafNext {
+  left: 0;
+  transform-origin: right center;
+  animation: rtlTurnNext 0.52s cubic-bezier(0.55, 0.06, 0.35, 1) forwards;
+}
+
+/* RTL backward turn: right leaf swings across the center spine toward the left */
+.turnLeafPrev {
+  right: 0;
+  transform-origin: left center;
+  animation: rtlTurnPrev 0.52s cubic-bezier(0.55, 0.06, 0.35, 1) forwards;
+}
+
+@keyframes rtlTurnNext {
+  0% {
+    transform: rotateY(0deg);
+    opacity: 0.94;
+  }
+  50% {
+    opacity: 0.98;
+  }
+  100% {
+    transform: rotateY(176deg);
+    opacity: 0;
+  }
+}
+
+@keyframes rtlTurnPrev {
+  0% {
+    transform: rotateY(0deg);
+    opacity: 0.94;
+  }
+  50% {
+    opacity: 0.98;
+  }
+  100% {
+    transform: rotateY(-176deg);
+    opacity: 0;
+  }
+}
+
+/* Gentle reveal when new spread settles */
+.spreadFade {
+  animation: spreadSettle 0.38s ease both;
+}
+
+@keyframes spreadSettle {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Running page header & folio numbers */
+.pageHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-height: 1.35rem;
+  margin-bottom: 0.65rem;
+  font-size: 11px;
+  color: rgba(190, 166, 140, 0.62);
+  flex-shrink: 0;
+}
+
+.pageHeadLatin {
+  font-family: var(--font-jost), sans-serif;
+  font-size: 8.5px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(201, 166, 114, 0.54);
+}
+
+.folioNum {
+  position: absolute;
+  bottom: 0.6rem;
+  font-family: var(--font-fa-poem), Georgia, serif;
+  font-size: 12.5px;
+  color: rgba(201, 166, 114, 0.58);
+  pointer-events: none;
+}
+
+.rightPage .folioNum {
+  right: 1.45rem;
+}
+
+.leftPage .folioNum {
+  left: 1.45rem;
+}
+
+/* ── PHOTOGRAPH PLATE (EXACT NATURAL ASPECT RATIO — ZERO CROPPING) ────────── */
+
+.plateWrap {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+}
+
+/* Editorial vertical stagger for landscape pairs so spreads feel hand-bound */
+.staggerHigh {
+  padding-bottom: clamp(1.2rem, 4.5vh, 3.6rem);
+}
+
+.staggerLow {
+  padding-top: clamp(1.2rem, 4.5vh, 3.6rem);
+}
+
+/* Container-query size box guarantees the brass mat hugs the exact pixel edge
+   of EVERY photograph at its exact natural aspect ratio — zero cropping, zero letterbox! */
+.plateSlot {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  min-width: 0;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.plateLink {
+  position: relative;
+  display: inline-flex;
+  line-height: 0;
+  padding: 5px;
+  background: #0b0808;
+  border: 1px solid rgba(201, 166, 114, 0.28);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.58),
+    0 0 0 1px rgba(0, 0, 0, 0.6);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.28s ease, box-shadow 0.28s ease, transform 0.28s ease;
+}
+
+.plateLink:hover,
+.plateLink:focus-visible {
+  border-color: var(--gold-bright);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(226, 197, 150, 0.35);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+/* Pure, uncropped, unfiltered photograph rendered at exact native ratio */
+.plateImg {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: calc(100cqw - 12px);
+  max-height: calc(100cqh - 12px);
+  object-fit: contain;
+}
+
+/* Discreet download badge on hover/focus (never obscures photo while resting) */
+.downloadBadge {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.34rem 0.7rem;
+  background: rgba(11, 8, 8, 0.84);
+  border: 1px solid rgba(201, 166, 114, 0.52);
+  color: var(--ivory);
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.24s ease, transform 0.24s ease;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+}
+
+.plateLink:hover .downloadBadge,
+.plateLink:focus-visible .downloadBadge {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.plateCaption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.plateCaptionBtn {
+  color: var(--gold);
+  opacity: 0.72;
+  font-size: 11px;
+}
+
+/* Stacked companion plates for editorial Trio spreads */
+.trioStack {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: clamp(0.75rem, 1.4vh, 1.2rem);
+}
+
+/* ── POETRY FOLIO, COUPLETS & COLOPHON PAGES ───────────────────────────────── */
+
+.poemFolio {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: clamp(1.2rem, 3vw, 2.8rem) clamp(1rem, 2.6vw, 2.4rem);
+  background:
+    radial-gradient(ellipse 75% 65% at 50% 45%, rgba(92, 31, 41, 0.32), rgba(20, 14, 15, 0.2) 66%, transparent 100%);
+  border: 1px solid rgba(201, 166, 114, 0.22);
+  position: relative;
+}
+
+.poemFolio::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 0.5px solid rgba(201, 166, 114, 0.14);
+  pointer-events: none;
+}
+
+.folioOrder {
+  font-size: 12.5px;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+}
+
+.folioOrnament {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0.9rem 0 0.65rem;
+  color: var(--gold);
+  font-size: 12px;
+}
+
+.folioOrnament i {
+  display: block;
+  width: 28px;
+  height: 0.75px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.poemHeading {
+  font-family: var(--font-fa-display), var(--font-fa-poem), serif;
+  font-weight: 400;
+  font-size: clamp(32px, 3.6vw, 52px);
+  line-height: 1.5;
+  margin: 0.2rem 0 1.15rem;
+  color: var(--ivory);
+}
+
+.poemVerse {
+  font-family: var(--font-fa-poem), Georgia, serif;
+  font-size: clamp(15px, 1.38vw, 19.5px);
+  line-height: 2.2;
+  color: var(--ivory-soft);
+  white-space: pre-line;
+  margin: 0;
+  max-width: 44ch;
+}
+
+.folioTime {
+  margin-top: 1.6rem;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.folioSignature {
+  margin-top: 1.5rem;
+  font-family: var(--font-jost), sans-serif;
+  font-size: 8.5px;
+  letter-spacing: 0.34em;
+  color: rgba(201, 166, 114, 0.72);
+  text-transform: uppercase;
+}
+
+.inlineCouplet {
+  margin: 0.4rem 0 0;
+  padding-top: 0.55rem;
+  border-top: 0.5px solid rgba(201, 166, 114, 0.22);
+  font-family: var(--font-fa-poem), Georgia, serif;
+  font-size: clamp(13.5px, 1.25vw, 16.5px);
+  line-height: 1.95;
+  color: var(--gold-bright);
+  text-align: center;
+}
+
+/* ── BOOK CONTROLS BAR ─────────────────────────────────────────────────────── */
+
+.controlsBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.1rem, 3.6vw, 3.5rem);
+  margin-top: 1.8rem;
+}
+
+.turnBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-width: 124px;
+  height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid rgba(201, 166, 114, 0.34);
+  background: rgba(22, 16, 16, 0.85);
+  color: var(--ivory);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
+}
+
+.turnBtn:hover:not(:disabled) {
+  background: rgba(92, 31, 41, 0.56);
+  border-color: var(--gold-bright);
+}
+
+.turnBtn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.turnCounter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 170px;
+  text-align: center;
+}
+
+.turnNumbers {
+  font-family: var(--font-jost), sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--gold-bright);
+}
+
+.turnChapterTitle {
+  font-size: 13px;
+  color: var(--ivory-soft);
+}
+
+.progressTrack {
+  width: min(100%, 420px);
+  height: 2px;
+  margin: 1rem auto 0;
+  background: rgba(201, 166, 114, 0.16);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--wine), var(--gold));
+  transition: width 0.35s ease;
+}
+
+.bookInstruction {
+  margin: 0.95rem 0 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* ── COMPLETE 301-PHOTO NIGHT ARCHIVE (ALL UNCROPPED R2 ORIGINALS) ─────────── */
+
+.archiveSection {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 2rem clamp(1rem, 3vw, 2.5rem) 5.5rem;
+  border-top: 1px solid rgba(201, 166, 114, 0.14);
+}
+
+.archiveHeader {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto 2rem;
+}
+
+.archiveEyebrow {
+  margin: 0;
+  font-size: 12px;
+  color: var(--gold);
+}
+
+.archiveHeading {
+  font-family: var(--font-fa-display), var(--font-fa-poem), serif;
+  font-weight: 400;
+  font-size: clamp(30px, 4vw, 48px);
+  line-height: 1.5;
+  margin: 0.4rem 0 0.7rem;
+  color: var(--ivory);
+}
+
+.archiveLead {
+  margin: 0 0 1.4rem;
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--muted);
+}
+
+.archiveToggleBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.72rem 1.8rem;
+  border: 1px solid rgba(201, 166, 114, 0.42);
+  background: rgba(26, 17, 18, 0.8);
+  color: var(--ivory);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.archiveToggleBtn:hover {
+  background: rgba(92, 31, 41, 0.5);
+  border-color: var(--gold-bright);
+}
+
+.archiveFilters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  margin: 1.8rem 0 2rem;
+}
+
+/* Uncropped justified masonry rows — every photo renders at its exact w/h ratio */
+.archiveGrid {
+  columns: 4 270px;
+  column-gap: 14px;
+}
+
+.archiveCard {
+  position: relative;
+  display: block;
+  break-inside: avoid;
+  margin: 0 0 14px;
+  padding: 5px;
+  background: #100c0c;
+  border: 1px solid rgba(201, 166, 114, 0.18);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.archiveCard:hover,
+.archiveCard:focus-visible {
+  border-color: var(--gold-bright);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.archiveImg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.archiveCardMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.45rem 0.25rem 0.15rem;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.archiveCardMeta span:last-child {
+  color: var(--gold);
+}
+
+/* ── DOWNLOAD CONFIRMATION TOAST ───────────────────────────────────────────── */
+
+.toast {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.75rem 1.35rem;
+  background: rgba(16, 11, 12, 0.94);
+  border: 1px solid var(--gold);
+  color: var(--ivory);
+  font-size: 13px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(8px);
+  animation: toastIn 0.25s ease both;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* ── CLOSING EPILOGUE STRIP ────────────────────────────────────────────────── */
+
+.footerVerse {
+  text-align: center;
+  padding: 4rem 1.5rem 6rem;
+  background: radial-gradient(ellipse 65% 85% at 50% 100%, rgba(74, 24, 32, 0.34), transparent 72%);
+}
+
+.footerVerse p {
+  font-family: var(--font-fa-poem), Georgia, serif;
+  font-size: clamp(20px, 2.5vw, 31px);
+  line-height: 2.15;
+  color: var(--ivory);
+  margin: 0.9rem auto 1.6rem;
+  max-width: 30ch;
+}
+
+.footerVerse small {
+  font-family: var(--font-jost), sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.32em;
+  color: var(--gold);
+  opacity: 0.78;
+}
+
+/* ── MOBILE SINGLE-PAGE FOLIO VIEW (<= 860px) ──────────────────────────────── */
+
+@media (max-width: 860px) {
+  .coverStage {
+    min-height: 86svh;
+    padding: 5rem 1rem 3rem;
+  }
+
+  .closedBookWrap {
+    width: min(90vw, 360px);
+  }
+
+  .closedBook {
+    padding: 1.5rem 1.6rem 1.7rem;
+  }
+
+  .coverCameo {
+    max-width: 195px;
+  }
+
+  .chapterRibbon {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.4rem;
+    scrollbar-width: none;
+  }
+
+  .chapterRibbon::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chapterTab {
+    flex-shrink: 0;
+    font-size: 12px;
+    padding: 0.38rem 0.8rem;
+  }
+
+  .bookCase {
+    padding: 7px 8px;
+  }
+
+  .pageEdgeRight,
+  .pageEdgeLeft {
+    display: none;
+  }
+
+  .bookStage {
+    display: block;
+    height: min(70svh, 640px);
+    min-height: 460px;
+  }
+
+  .page {
+    width: 100%;
+    height: 100%;
+    padding: 1rem 1rem 2rem;
+  }
+
+  .bookStage[data-mobile-side="right"] .leftPage,
+  .bookStage[data-mobile-side="left"] .rightPage {
+    display: none;
+  }
+
+  .spineGutter {
+    left: auto;
+    right: 0;
+    width: 18px;
+    transform: none;
+    background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.55));
+  }
+
+  .staggerHigh,
+  .staggerLow {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .downloadBadge {
+    opacity: 0.86;
+    transform: none;
+    font-size: 10.5px;
+    padding: 0.25rem 0.55rem;
+  }
+
+  .controlsBar {
+    gap: 0.75rem;
+    margin-top: 1.35rem;
+  }
+
+  .turnBtn {
+    min-width: 52px;
+    padding: 0 0.85rem;
+  }
+
+  .turnBtnText {
+    display: none;
+  }
+
+  .turnCounter {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .archiveGrid {
+    columns: 2 140px;
+    column-gap: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turnLeafNext,
+  .turnLeafPrev,
+  .spreadFade,
+  .toast {
+    animation: none;
+  }
+
+  .progressFill,
+  .plateLink,
+  .coverCameo {
+    transition: none;
+  }
+}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Album from "./Album";
+import Book from "./Book";
 
 export const metadata: Metadata = {
   title: "فرشید و افروز | آلبوم یک شبِ شمع‌روشن",
@@ -9,10 +9,10 @@ export const metadata: Metadata = {
   openGraph: {
     title: "فرشید و افروز | Arman Arai",
     description: "شبی با نورِ شمع، پیمان، رقص و عشق.",
-    images: [{ url: "/albums/farshid-afrouz/301.webp", width: 1329, height: 2000 }],
+    images: [{ url: "https://cdn.armanarai.ca/galleries/farshid-afrouz/originals/Wedding%20Pic-301.jpg", width: 1361, height: 2048 }],
   },
 };
 
 export default function FarshidAfrouzPage() {
-  return <Album />;
+  return <Book />;
 }

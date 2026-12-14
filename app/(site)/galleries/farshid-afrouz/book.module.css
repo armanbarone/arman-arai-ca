@@ -1,0 +1,93 @@
+@import url("https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600&display=swap");
+
+.album { --paper:#211c1b; --edge:#a58a68; --cream:#e9ddca; --muted:#ad9c8c; background:#0b0909; color:var(--cream); font-family:"Noto Naskh Arabic",Tahoma,serif; overflow:hidden; }
+.intro { min-height:min(960px,100svh); padding:5rem 1.5rem 4rem; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2.25rem; background:radial-gradient(ellipse at 50% 43%,#382124 0%,#160e11 44%,#090808 78%); }
+.introTop { direction:ltr; font-family:var(--font-jost),sans-serif; letter-spacing:.3em; font-size:10px; color:#c5aa88; }
+.introTop span { margin:0 1rem; }
+.closedBook { display:block; width:min(438px,76vw); aspect-ratio:.76; position:relative; isolation:isolate; padding:13px 18px 13px 13px; background:linear-gradient(120deg,#52272a,#2c181c 8%,#4b2328 50%,#251417 97%); border:1px solid #795150; color:inherit; text-decoration:none; cursor:pointer; box-shadow:15px 16px 0 #b6a587, 18px 19px 0 #4b3d37, 29px 34px 55px #000b, inset 3px 0 8px #090404ba; transform:rotate(-3deg); }
+.closedBook::before { content:""; position:absolute; inset:8px 13px 8px 8px; border:1px solid #b89b72a8; pointer-events:none; z-index:3; }
+.closedBook::after { content:""; position:absolute; top:0; bottom:0; left:22px; width:10px; background:linear-gradient(90deg,#150b0b77,#e2a6842b,#150b0b60); z-index:3; pointer-events:none; }
+.coverPhoto { position:absolute; inset:25px 35px 25px 34px; overflow:hidden; }
+.coverImage { object-fit:cover; object-position:center; filter:brightness(.73) saturate(.85); }
+.coverPhoto::after { content:""; position:absolute; inset:0; background:linear-gradient(0deg,#1e0d13e0,transparent 52%,#190b10b8); }
+.coverText { position:absolute; z-index:2; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:end; text-align:center; padding:0 1rem 3.3rem; text-shadow:0 2px 14px #120709; pointer-events:none; }
+.coverText>span { font-size:16px; letter-spacing:.12em; color:#f5e4c7; }
+.coverText h1 { font-size:clamp(42px,5.4vw,74px); font-weight:400; line-height:1.2; margin:.7rem 0 1.15rem; }
+.coverText h1 i { font-style:normal; color:#d6aa75; font-size:.55em; }
+.coverText small { font-family:var(--font-jost),sans-serif; font-size:8px; letter-spacing:.21em; color:#e2c8a5; }
+.coverEdge { position:absolute; right:-15px; top:12px; bottom:0; width:14px; background:repeating-linear-gradient(0deg,#e5d7bd,#e5d7bd 2px,#9c8a73 3px); transform:skewY(8deg); }
+.open { display:inline-flex; gap:1rem; align-items:center; color:var(--cream); text-decoration:none; border-bottom:1px solid #ac7d72; padding:.3rem .3rem .65rem; font-size:18px; transition:color .2s,border-color .2s; }
+.open:hover { color:#dab180; border-color:#dab180; }
+
+.bookSection { width:min(1480px,100%); margin:0 auto; padding:5rem clamp(.65rem,4vw,4rem) 4rem; touch-action:pan-y; }
+.bookHeader { direction:ltr; display:flex; justify-content:space-between; align-items:center; color:#b49a83; font-size:16px; padding:.3rem clamp(.3rem,2vw,2rem) 1.2rem; }
+.bookHeader b { color:#b58d5d; font-weight:400; padding:0 .5rem; }
+.bookBody { direction:ltr; display:grid; grid-template-columns:1fr 1fr; height:min(76vh,760px); min-height:560px; position:relative; isolation:isolate; perspective:1600px; background:#150e10; border:10px solid #251719; border-radius:3px 8px 8px 3px; box-shadow:0 8px 0 #6e5850,0 14px 0 #b7a28b,0 19px 0 #3b2c2a,0 36px 75px #000c; }
+.bookBody::before { content:""; position:absolute; inset:0; z-index:0; box-shadow:inset 0 0 0 1px #b09a7366; pointer-events:none; }
+.bookBody.next { animation:turnNext .35s ease-in both; }
+.bookBody.previous { animation:turnPrevious .35s ease-in both; }
+@keyframes turnNext { 0%{transform:perspective(1600px) rotateY(0);opacity:1} 100%{transform:perspective(1600px) rotateY(6deg);opacity:.55} }
+@keyframes turnPrevious { 0%{transform:perspective(1600px) rotateY(0);opacity:1} 100%{transform:perspective(1600px) rotateY(-6deg);opacity:.55} }
+.page { min-width:0; min-height:0; position:relative; display:flex; align-items:stretch; justify-content:center; background:var(--paper); box-shadow:inset 0 0 35px #0007; }
+.leftPage { border-right:1px solid #080606; background-image:linear-gradient(90deg,transparent 84%,#060404a8); }
+.rightPage { border-left:1px solid #7f685562; background-image:linear-gradient(270deg,transparent 84%,#060404a8); }
+.spine { position:absolute; z-index:5; top:0; bottom:0; left:calc(50% - 18px); width:36px; pointer-events:none; background:linear-gradient(90deg,#0007,transparent 23%,#e1bc8652 48%,#000a 56%,transparent 83%,#0008); box-shadow:0 0 12px #0007; }
+.folio { position:absolute; z-index:4; bottom:.6rem; color:#aa8e71; font-family:var(--font-cormorant),Georgia,serif; font-size:14px; letter-spacing:.1em; }
+.leftPage .folio { left:1.3rem; }
+.rightPage .folio { right:1.3rem; }
+.print { display:flex; flex-direction:column; min-height:0; width:100%; height:100%; padding:clamp(1.1rem,2.1vw,2.5rem) clamp(1.1rem,2vw,2.3rem) 2.5rem; color:inherit; text-decoration:none; cursor:pointer; }
+.printMat { display:flex; align-items:center; justify-content:center; flex:1; min-height:0; overflow:hidden; background:#100c0c; border:1px solid #493631; box-shadow:0 8px 23px #0008; }
+.printImage { width:100%; height:100%; object-fit:contain; display:block; }
+.printFooter { display:flex; justify-content:space-between; align-items:center; gap:.4rem; min-height:1.8rem; font-size:12px; color:#b39a86; }
+.download { opacity:.68; border-bottom:1px solid transparent; transition:opacity .2s,border-color .2s; }
+.print:hover .download,.print:focus-visible .download { opacity:1; border-color:#bf9b72; }
+.print:focus-visible { outline:2px solid #d5ae7d; outline-offset:-7px; }
+.poemPage { width:100%; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:2.4rem clamp(1rem,4vw,5rem); background:radial-gradient(ellipse at center,#44272b,#2c1c20 64%,#1c1215); border:1px solid #9f795b55; margin:clamp(.6rem,1.4vw,1.3rem); }
+.chapterNumber { font-size:16px; color:#d5ac80; }
+.ornament { color:#cc9d6b; font-size:17px; margin:1.2rem 0 .6rem; }
+.poemPage h2 { font-size:clamp(30px,3.3vw,54px); font-weight:400; margin:.4rem 0 1.1rem; line-height:1.4; }
+.poemPage p { white-space:pre-line; color:#ead9c8; font-size:clamp(17px,1.5vw,23px); line-height:2.15; margin:0; }
+.signature { direction:ltr; font-family:var(--font-jost),sans-serif; font-size:8px; letter-spacing:.3em; color:#b68c6b; margin-top:2.2rem; }
+.paperAside { margin:clamp(1rem,2vw,2.5rem); flex:1; border:1px solid #765d4c80; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:radial-gradient(#342123,#191416); }
+.paperAside span { font-size:20px; color:#b59069; }
+.paperAside p { font-size:clamp(18px,2vw,28px); line-height:2; color:#d9c6b5; }
+.controls { display:flex; justify-content:center; align-items:center; gap:clamp(1.2rem,5vw,5rem); margin-top:3rem; }
+.controls button { color:#e5d8c6; font-family:inherit; font-size:22px; background:none; border:1px solid #85675b; min-width:112px; height:45px; cursor:pointer; transition:background .2s; }
+.controls button span { font-size:15px; padding:0 .5rem; }
+.controls button:hover:not(:disabled) { background:#5b3033; }
+.controls button:disabled { opacity:.34; cursor:default; }
+.counter { direction:ltr; display:flex; align-items:center; gap:1rem; color:#c4a687; white-space:nowrap; }
+.counter>span { font-family:var(--font-jost),sans-serif; font-size:11px; letter-spacing:.16em; }
+.counter i { width:34px; height:1px; background:#9c7762; }
+.counter small { direction:rtl; font-size:14px; }
+.instruction { text-align:center; font-size:14px; color:#a48a79; margin:1.4rem 0 0; }
+.epilogue { text-align:center; padding:5rem 1rem 7rem; background:radial-gradient(ellipse at bottom,#301a1e,#0b0909 72%); }
+.epilogue>span { color:#bc9368; }
+.epilogue p { font-size:clamp(22px,2.8vw,39px); line-height:2; margin:1rem 0 2rem; }
+.epilogue small { font-family:var(--font-jost),sans-serif; letter-spacing:.3em; font-size:9px; color:#b2987b; }
+
+@media (max-width:760px) {
+  .intro { min-height:88svh; padding:3rem 1rem; }
+  .closedBook { width:min(320px,75vw); }
+  .coverText { padding-bottom:2.2rem; }
+  .coverText h1 { font-size:43px; }
+  .coverText small { font-size:6px; }
+  .bookSection { padding:2.5rem .75rem 3rem; }
+  .bookHeader { font-size:13px; padding-bottom:.8rem; }
+  .bookBody { display:block; width:min(500px,94vw); height:min(68svh,650px); min-height:470px; margin:auto; border-width:7px; box-shadow:6px 7px 0 #b7a28b,11px 15px 30px #000b; }
+  .page { width:100%; height:100%; }
+  .bookBody[data-side="right"] .leftPage,.bookBody[data-side="left"] .rightPage { display:none; }
+  .spine { left:auto; right:0; width:15px; background:linear-gradient(90deg,transparent,#0009); }
+  .print { padding:1.2rem 1.1rem 2rem; }
+  .poemPage { padding:1.5rem; }
+  .poemPage h2 { font-size:36px; }
+  .poemPage p { font-size:18px; }
+  .controls { gap:.6rem; margin-top:2rem; }
+  .controls button { min-width:52px; width:52px; font-size:22px; }
+  .controls button span { display:none; }
+  .counter { gap:.5rem; }
+  .counter i { width:20px; }
+  .counter small { font-size:12px; max-width:108px; overflow:hidden; text-overflow:ellipsis; }
+  .instruction { font-size:12px; }
+}
+@media (prefers-reduced-motion:reduce) { .bookBody.next,.bookBody.previous { animation:none; } }

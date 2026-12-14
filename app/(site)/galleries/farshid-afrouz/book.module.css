@@ -1,6 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600&display=swap");
 
 .album { --paper:#211c1b; --edge:#a58a68; --cream:#e9ddca; --muted:#ad9c8c; background:#0b0909; color:var(--cream); font-family:"Noto Naskh Arabic",Tahoma,serif; overflow:hidden; }
+.album::after { content:""; position:fixed; inset:0; z-index:20; pointer-events:none; opacity:.19; mix-blend-mode:soft-light; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' seed='21' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E"); }
 .intro { min-height:min(960px,100svh); padding:5rem 1.5rem 4rem; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2.25rem; background:radial-gradient(ellipse at 50% 43%,#382124 0%,#160e11 44%,#090808 78%); }
 .introTop { direction:ltr; font-family:var(--font-jost),sans-serif; letter-spacing:.3em; font-size:10px; color:#c5aa88; }
 .introTop span { margin:0 1rem; }
@@ -91,3 +92,4 @@
   .instruction { font-size:12px; }
 }
 @media (prefers-reduced-motion:reduce) { .bookBody.next,.bookBody.previous { animation:none; } }
+
